@@ -5,6 +5,7 @@ import { usePrefs } from "@blueprint/settings/prefs";
 import { Button } from "@blueprint/ui/button";
 import { Dialog } from "@blueprint/ui/dialog";
 import { useApps, viewOf } from "../lib/apps-store";
+import { cmpVersion } from "@blueprint/updater/version";
 import { AppIcon, MainAction, MoreButton, StatusBadge, TaskProgress } from "./AppParts";
 
 /** Details of one app: versions, size, date, release notes and the actions. */
@@ -62,6 +63,31 @@ export function AppDetails({ id, onClose }: { id: string | null; onClose: () => 
             </div>
           ))}
         </dl>
+
+        <div>
+          <div className="mb-2 text-[12px] font-semibold text-muted">{t("apps.versions")}</div>
+          <ul className="max-h-56 divide-y divide-border overflow-auto rounded-lg border border-border">
+            {(s.remote[app.id]?.releases ?? []).filter((r) => r.installer).map((r) => {
+              const current = installed?.version === r.version;
+              const older = !!installed && cmpVersion(r.version, installed.version) < 0;
+              return (
+                <li key={r.version} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                  <div className="min-w-0">
+                    <bdi dir="ltr" className="tabular text-[13px] font-medium">v{r.version}</bdi>
+                    <span className="ms-2 text-[11.5px] text-muted">{r.publishedAt ? fmtDate(Date.parse(r.publishedAt), lang) : ""}</span>
+                  </div>
+                  {current ? (
+                    <span className="text-[12px] text-success">{t("apps.current")}</span>
+                  ) : (
+                    <Button size="sm" variant={older ? "danger" : "secondary"} disabled={!!view.task} onClick={() => s.install(app.id, r)}>
+                      {older ? t("apps.rollback") : installed ? t("apps.update") : t("apps.install")}
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
         <div>
           <div className="mb-2 text-[12px] font-semibold text-muted">{t("apps.notes")}{latest ? ` · v${latest.version}` : ""}</div>

@@ -10,6 +10,7 @@ import { t } from "@blueprint/shared/i18n";
 import { confirmDialog, toast } from "@blueprint/shared/services";
 import { sleep } from "@blueprint/shared/utils";
 import { usePrefs } from "@blueprint/settings/prefs";
+import { cmpVersion } from "@blueprint/updater/version";
 import { BUILTIN_CATALOG, CATALOG_URL, mergeCatalog, parseCatalog, type CatalogApp } from "./catalog";
 import { appStatus, latestInstallable, type AppStatus, type Installed } from "./status";
 
@@ -36,7 +37,8 @@ interface AppsState {
   init: () => Promise<void>;
   refresh: (force?: boolean) => Promise<void>;
   refreshInstalled: () => Promise<void>;
-  install: (id: string) => Promise<void>;
+  /** Install the newest release, or the given one (an older version rolls the app back). */
+  install: (id: string, release?: Release) => Promise<void>;
   updateAll: () => Promise<void>;
   cancel: (id: string) => Promise<void>;
   launch: (id: string) => Promise<void>;
@@ -177,18 +179,29 @@ export const useApps = create<AppsState>((set, get) => {
       }
     },
 
-    install: async (id) => {
+    install: async (id, release) => {
       const app = find(id);
       if (!app || get().tasks[id]) return;
       const v = viewOf(get(), app);
-      const rel = v.latest;
+      const rel = release ?? v.latest;
       if (!rel?.installer) return;
       if (!isTauri) {
         await openUrl(rel.url);
         return;
       }
       const name = appName(app);
-      const wasUpdate = !!v.installed;
+      const cmp = v.installed ? cmpVersion(rel.version, v.installed.version) : 1;
+      if (cmp < 0) {
+        const ok = await confirmDialog({
+          title: t("apps.rollbackTitle", { name, v: rel.version }),
+          body: t("apps.rollbackBody"),
+          confirmLabel: t("apps.rollback"),
+          danger: true,
+        });
+        if (!ok) return;
+      }
+      const wasUpdate = !!v.installed && cmp > 0;
+      const wasRollback = !!v.installed && cmp < 0;
       setTask(id, { phase: "downloading", received: 0, total: rel.installer.size });
       try {
         const file = await invoke<string>("download_app", { id, url: rel.installer.url, sumsUrl: rel.sumsUrl, fileName: rel.installer.name });
@@ -198,7 +211,7 @@ export const useApps = create<AppsState>((set, get) => {
           ? (await get().refreshInstalled(), true)
           : await waitForChange(id, (i) => !!i && i.version === rel.version);
         if (ok) {
-          toast.success(t(wasUpdate ? "apps.updated" : "apps.installed", { name, v: rel.version }), { label: t("apps.open"), run: () => get().launch(id) });
+          toast.success(t(wasRollback ? "apps.rolledBack" : wasUpdate ? "apps.updated" : "apps.installed", { name, v: rel.version }), { label: t("apps.open"), run: () => get().launch(id) });
         }
       } catch (e) {
         const detail = e instanceof Error ? e.message : String(e);
@@ -207,7 +220,7 @@ export const useApps = create<AppsState>((set, get) => {
         else {
           const c = classify(e);
           const code = detail.includes("installer exited") || detail.includes("could not start") ? "install" : c.code;
-          toast.error(`${name}: ${t(`upd.err.${code}`)}`, { label: t("upd.retry"), run: () => get().install(id) });
+          toast.error(`${name}: ${t(`upd.err.${code}`)}`, { label: t("upd.retry"), run: () => get().install(id, rel) });
         }
       } finally {
         setTask(id, null);
