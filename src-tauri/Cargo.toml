@@ -1,6 +1,6 @@
 [package]
 name = "uni-launcher"
-version = "0.1.0"
+version = "0.2.0"
 description = "Uni Launcher: install and update the UniToolApp apps"
 authors = ["UniToolApp"]
 edition = "2021"
