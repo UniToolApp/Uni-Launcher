@@ -1,0 +1,8 @@
+{
+  "name": "Uni Launcher",
+  "tagline": "Install and update the UniToolApp apps",
+  "taglineAr": "ثبّت تطبيقات المؤسسة وحدّثها من مكان واحد",
+  "mark": "BRANDING/app-mark.svg",
+  "bg": ["#06140d", "#12321f"],
+  "accent": "#f0c674"
+}

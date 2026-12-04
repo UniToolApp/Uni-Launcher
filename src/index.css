@@ -1,0 +1,6 @@
+/* Order matters: Tailwind first, then the kit (tokens, motion, component styles). */
+@import "tailwindcss";
+@import "../kit/DESIGN-SYSTEM/kit.css";
+@source "../src";
+
+/* App-specific styles go below this line. Prefer the kit's tokens (bg-surface, text-muted, bg-accent). */

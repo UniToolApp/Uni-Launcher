@@ -1,0 +1,58 @@
+{
+  "apps": [
+    {
+      "id": "uniarchive",
+      "repo": "UniToolApp/UniArchive",
+      "product": "UniArchive",
+      "name": {
+        "ar": "الأرشيف الجامعي",
+        "en": "UniArchive"
+      },
+      "description": {
+        "ar": "أرشيف رقمي للكتب الواردة والصادرة والأوامر الجامعية والتعاميم مع مسحها الضوئي والبحث داخل النص.",
+        "en": "The university's digital archive of letters, orders and circulars with their scans, searchable even inside the scanned page."
+      },
+      "category": {
+        "ar": "الأرشفة",
+        "en": "Records"
+      },
+      "icon": "https://raw.githubusercontent.com/UniToolApp/UniArchive/HEAD/src-tauri/icons/128x128.png"
+    },
+    {
+      "id": "uniomr",
+      "repo": "UniToolApp/UniOMR",
+      "product": "UniOMR",
+      "name": {
+        "ar": "التصحيح الآلي",
+        "en": "UniOMR"
+      },
+      "description": {
+        "ar": "صمّم ورقة الإجابة واطبعها وامسح أوراق الطلبة واحصل على الدرجات والإحصاءات والتقارير خلال دقائق.",
+        "en": "Design, print, scan and grade bubble sheets, with marks, statistics and reports in minutes. Works offline."
+      },
+      "category": {
+        "ar": "الامتحانات",
+        "en": "Exams"
+      },
+      "icon": "https://raw.githubusercontent.com/UniToolApp/UniOMR/HEAD/app/src-tauri/icons/128x128.png"
+    },
+    {
+      "id": "unistaff",
+      "repo": "UniToolApp/Unistaff",
+      "product": "UniStaff",
+      "name": {
+        "ar": "شؤون الموظفين",
+        "en": "UniStaff"
+      },
+      "description": {
+        "ar": "إدارة القسم: ملفات الموظفين والكتب الرسمية والإجازات والرواتب والتقارير على حاسوب واحد.",
+        "en": "Department administration: employees, official documents, leave, payroll and reports on one computer."
+      },
+      "category": {
+        "ar": "الموارد البشرية",
+        "en": "Staff"
+      },
+      "icon": "https://raw.githubusercontent.com/UniToolApp/Unistaff/HEAD/app/src-tauri/icons/128x128.png"
+    }
+  ]
+}
